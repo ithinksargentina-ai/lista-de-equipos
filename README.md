@@ -1,0 +1,2 @@
+# lista
+Listado de equipos.
