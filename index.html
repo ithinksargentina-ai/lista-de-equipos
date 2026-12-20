@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lista de precios iTHINKS</title>
+<meta name="claude:search" content="Lista de precios de una tienda de tecnología con buscador y categorías. Cada equipo muestra el precio en dólares y en pesos, con débito o transferencia y cuotas. La persona suma equipos a su pedido con el botón +, ve el total y lo envía armado por WhatsApp. Fondo claro u oscuro con acento naranja, pensada para celular. Parecida a un catálogo mayorista o a un carrito de compras.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: columna central angosta, lista agrupada por modelo, barra de pedido fija abajo. */
+:root{
+  --bg:#f6f5f2; --surface:#ffffff; --ink:#141414; --muted:#6c6a66; --line:#e6e3dd;
+  --accent:#e8590c; --accent-ink:#ffffff; --chip:#ecebe6; --tint:#faf9f6;
+  --font:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f0f0f; --surface:#1a1a19; --ink:#f3f1ec; --muted:#a09d96; --line:#2b2a28;
+    --accent:#ff7a2e; --accent-ink:#141414; --chip:#262523; --tint:#201f1d; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f0f0f; --surface:#1a1a19; --ink:#f3f1ec; --muted:#a09d96; --line:#2b2a28;
+  --accent:#ff7a2e; --accent-ink:#141414; --chip:#262523; --tint:#201f1d; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.4;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+</style>
+</head>
+<body>
+
+<style>
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding-top:10px;padding-bottom:10px}
+.brandbox{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.lema{margin-top:3px;font-size:10.5px;letter-spacing:.07em;color:var(--muted);white-space:nowrap}
+.brand{font-weight:700;font-size:22px;letter-spacing:-.02em}
+.brand i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-left:4px;vertical-align:middle}
+.sub{border-left:1px solid var(--line);padding-left:12px;line-height:1.2}
+.sub b{display:block;font-size:15px}
+.sub span{font-size:13px;color:var(--muted)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="brandbox"><div class="brand">iTHINKS<i></i></div><div class="lema">Open your mind to a different view</div></div>
+    <div class="sub"><b>Lista de precios</b><span id="updated"></span></div>
+  </div>
+</header>
+
+<style>
+.notice{margin-top:12px;padding:12px 14px;background:var(--chip);border-radius:12px;font-size:14px;color:var(--muted)}
+.notice b{color:var(--ink)}
+.rate{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.rate .d{font-size:15px}
+.rate .d b{font-size:18px;font-variant-numeric:tabular-nums}
+.rate small{display:block;color:var(--muted);font-size:12px}
+.sw{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
+.sw input{width:20px;height:20px;accent-color:var(--accent)}
+.ref{flex-basis:100%;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;font-size:14px}
+.ref b{font-size:16px;font-variant-numeric:tabular-nums}
+.ref button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--accent);background:none;color:var(--accent);font-weight:700;cursor:pointer}
+.edit{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border:2px dashed var(--accent);border-radius:12px;font-size:14px}
+.edit input{width:130px;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:16px}
+.search{position:relative;margin-top:12px}
+.search input{width:100%;height:50px;padding:0 16px 0 46px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:16px}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);cursor:pointer;font-size:15px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<main class="wrap">
+  <div class="notice"><b>Stock y precios pueden cambiar sin previo aviso.</b> Armá tu pedido y confirmalo por WhatsApp con el local. Traemos a pedido equipos Samsung, Motorola y Xiaomi: consultá disponibilidad y valores.</div>
+  <div class="rate">
+    <div class="d">Dólar blue <b id="rate"></b><small>Pago en dólares contado. En pesos, al tipo de cambio blue.</small></div>
+    <label class="sw"><input type="checkbox" id="showp" checked> Ver pesos y cuotas</label>
+  </div>
+  <div class="edit" id="edit" hidden>
+    <label for="dolar">Dólar para los precios</label>
+    <input id="dolar" type="number" inputmode="decimal" min="1" step="1">
+    <span>Se guarda en este dispositivo.</span>
+    <div class="ref"><span id="refTxt"></span><button id="refUse" type="button">Usar este valor</button></div>
+  </div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Buscar modelo, capacidad o color..." autocomplete="off" aria-label="Buscar">
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
+  <div id="list"></div>
+  <p id="empty" class="notice" hidden>No encontramos nada con esa búsqueda. Probá con otra palabra o elegí "Todos".</p>
+  <p class="legal">Precios en dólares · stock y precios sujetos a cambio sin previo aviso<br>Los pedidos se confirman únicamente por WhatsApp con el local · iTHINKS</p>
+</main>
+
+<style>
+.cat{margin:22px 4px 4px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.catnote{margin:0 4px 8px;font-size:13px;color:var(--muted)}
+.model{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.model h2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;padding:14px 16px;font-size:18px}
+.model h2 small{font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap}
+.item{border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:62px}
+.cap{background:var(--chip);border-radius:8px;padding:4px 9px;font-size:13px;font-weight:700;white-space:nowrap}
+.color{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;flex:1;min-width:0;font-size:15px}
+.color .dot{flex:0 0 auto;width:14px;height:14px;border-radius:50%;border:1px solid rgba(128,128,128,.45)}
+.tag{border-radius:8px;padding:3px 9px;font-size:13px;font-weight:500;white-space:nowrap}
+.tag.g{background:#e3ebff;color:#2447c4}
+.tag.b{background:var(--chip);color:var(--ink)}
+.tag.t{background:#fbeedd;color:#8a5200}
+:root[data-theme="dark"] .tag.g{background:#1f2a4d;color:#9db4ff}
+:root[data-theme="dark"] .tag.t{background:#3a2a14;color:#f2b36a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.g{background:#1f2a4d;color:#9db4ff}:root:not([data-theme="light"]) .tag.t{background:#3a2a14;color:#f2b36a}}
+.price{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.price.off{color:var(--muted);font-weight:500;text-decoration:line-through}
+.add{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:24px;line-height:1;cursor:pointer}
+.add:hover{border-color:var(--ink)}
+.gap{flex:0 0 44px}
+.ask{flex:0 0 auto;display:flex;align-items:center;height:40px;padding:0 16px;border-radius:999px;border:1px solid #1fa855;color:#1fa855;font-weight:700;font-size:14px;text-decoration:none}
+.step{flex:0 0 auto;display:flex;align-items:center;gap:6px}
+.step button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:20px;cursor:pointer}
+.step output{min-width:22px;text-align:center;font-weight:700}
+.peso{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 16px 14px;background:var(--tint)}
+.peso div{min-width:0}
+.peso small{display:block;font-size:12px;color:var(--muted)}
+.peso b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.peso em{display:block;font-style:normal;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.legal{margin:28px 0 8px;text-align:center;font-size:13px;color:var(--muted)}
+@media (max-width:520px){.peso{grid-template-columns:repeat(2,1fr);row-gap:10px}}
+@media (max-width:420px){.price{font-size:16px}.row{gap:8px;padding:10px 12px}.model h2{padding:12px}.peso{padding:10px 12px 14px}}
+</style>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.bar-in{max-width:728px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sum{display:grid;text-align:left;border:0;background:none;padding:0;cursor:pointer}
+.sum small{font-size:14px;color:var(--muted)}
+.sum b{font-size:22px;font-variant-numeric:tabular-nums}
+.sum[disabled]{cursor:default}
+.send{display:flex;align-items:center;height:52px;padding:0 28px;border-radius:999px;background:#1fa855;color:#fff;font-weight:700;font-size:17px;text-decoration:none}
+.send[aria-disabled]{background:var(--chip);color:var(--muted);pointer-events:none}
+.shade{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:90%;display:flex;flex-direction:column;background:var(--surface);border-radius:20px 20px 0 0;max-width:760px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom)}
+.sheet header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.sheet header h2{margin:0;font-size:20px}
+.x{width:40px;height:40px;border:0;border-radius:50%;background:var(--chip);font-size:20px;cursor:pointer}
+.items{overflow-y:auto;padding:4px 20px;flex:1 1 auto}
+.it{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.it .t{flex:1;min-width:0;font-size:15px}
+.it .t b{display:block}
+.it .t span{color:var(--muted);font-size:13px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:18px;cursor:pointer}
+.qty output{min-width:24px;text-align:center;font-weight:700}
+.it .sub2{width:96px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.foot{padding:16px 20px;border-top:1px solid var(--line);display:grid;gap:10px;overflow-y:auto}
+.foot label{font-size:14px;color:var(--muted)}
+.foot input{width:100%;height:46px;margin-top:4px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.total{display:flex;justify-content:space-between;gap:12px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.foot .peso{border-radius:12px;padding:12px}
+.wa{display:flex;align-items:center;justify-content:center;height:54px;border-radius:14px;background:#1fa855;color:#fff;font-weight:700;font-size:17px;text-decoration:none}
+.ghost{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+</style>
+<div class="bar"><div class="bar-in">
+  <button class="sum" id="open" disabled aria-label="Ver tu pedido"><small id="barN">Pedido vacío</small><b id="barT"></b></button>
+  <a class="send" id="send" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido</a>
+</div></div>
+
+<div id="shade" class="shade" hidden></div>
+<section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="Tu pedido" hidden>
+  <header><h2>Tu pedido</h2><button class="x" id="close" aria-label="Cerrar">✕</button></header>
+  <div class="items" id="items"></div>
+  <div class="foot">
+    <div class="total"><span>Total</span><span id="total"></span></div>
+    <div id="sheetpeso"></div>
+    <label for="name">Tu nombre (opcional)<input id="name" type="text" autocomplete="name"></label>
+    <a class="wa" id="wa" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
+    <button class="ghost" id="copy">Copiar pedido</button>
+  </div>
+</section>
+
+<script>
+/* ===== Configuración (igual que la fila 1 de la planilla) ===== */
+const WHATSAPP_NUMBER = "5493487662881"; // 54 + 9 (celular) + 3487 + 662881
+const DOLAR_BASE = 1710;                 // dólar blue con el que calcula la planilla
+const REC = {transf:0.10, c3:0.30, c6:0.50}; // débito/transferencia, 3 cuotas, 6 cuotas
+const ACTUALIZADA = "Actualizada 19/12 a las 22:19";
+
+/* ===== Productos: [capacidad, color, USD, extras]. extras: g grado, b batería %, t etiqueta, out sin stock, ars precio solo en pesos ===== */
+const COLORS = {"Black":"#1c1c1e","Silver":"#d6d6d8","Burgundy":"#6b2737","Glacier":"#cfe0ea","Cosmic Orange":"#e07a2f","Deep Blue":"#26406b",
+  "Desert":"#c9a98a","Natural":"#b9b2a6","Lavender":"#b9a6d6","Sage":"#9fb59a","Pink":"#f0c4cf","Teal":"#4f8f8c","Star White":"#f2f0ea",
+  "Space Black":"#2b2b2d","Purple":"#b9a6d6","Indigo":"#3b4a8c","Blue":"#8fb2d6","White":"#f2f2f0","Rojo":"#d13a3a"};
+const NOTE = {
+  "iPhone":"Sellados · 1 año de garantía oficial directo con Apple, sin excepción.",
+  "Usados":"A+ Excelente estado · A Muy buen estado · AB Buen estado, algunos detalles estéticos · B Varios detalles estéticos."
+};
+const DATA = [
+ {cat:"iPhone",model:"iPhone 18 Pro Max",v:[["256GB","Black",1475],["256GB","Burgundy",1475],["256GB","Glacier",1475],["256GB","Silver",1475]]},
+ {cat:"iPhone",model:"iPhone 18 Pro",v:[["256GB","Burgundy",1365],["256GB","Glacier",1380],["256GB","Black",1390],["256GB","Silver",1390],["512GB","Burgundy",1610],["512GB","Glacier",1630]]},
+ {cat:"iPhone",model:"iPhone 17 Pro Max",v:[["256GB","Cosmic Orange",1320],["256GB","Silver",1380],["512GB","Deep Blue",1540],["1TB","Silver",1700,{t:"eSIM"}]]},
+ {cat:"iPhone",model:"iPhone 17 Pro",v:[["256GB","Cosmic Orange",1310],["256GB","Deep Blue",1310]]},
+ {cat:"iPhone",model:"iPhone Duo",v:[["256GB","Star White",2240]]},
+ {cat:"iPhone",model:"iPhone 17",v:[["256GB","Sage",980],["256GB","Black",990],["256GB","Lavender",1000]]},
+ {cat:"iPhone",model:"iPhone 16 Pro Max",v:[["256GB","Desert",1110],["256GB","Natural",1110]]},
+ {cat:"iPhone",model:"iPhone 16",v:[["128GB","Black",840],["128GB","Pink",840],["128GB","Teal",840]]},
+ {cat:"iPhone",model:"iPhone 15",v:[["128GB","Black",745]]},
+ {cat:"Usados",model:"iPhone 14",v:[["128GB","Purple",350,{g:"Grado A+"}]]},
+ {cat:"Usados",model:"iPhone 14 Pro",v:[["128GB","Space Black",430,{g:"Grado A+",b:100}]]},
+ {cat:"Usados",model:"iPhone 16 Pro",v:[["128GB","Desert",680,{g:"Grado A+",b:91}]]},
+ {cat:"Mac",model:"MacBook Neo",v:[["256GB","Indigo",860,{out:1}]]},
+ {cat:"Mac",model:"MacBook Pro 14 M5",v:[["1TB","Space Black",2200,{out:1}]]},
+ {cat:"iPad",model:"iPad A16",v:[["128GB","Blue",null]]},
+ {cat:"AirPods",model:"AirPods Pro 3",v:[["","",260]]},
+ {cat:"AirPods",model:"AirPods 5 ANC",v:[["","",230]]},
+ {cat:"AirPods",model:"AirPods 4 ANC",v:[["","",null]]},
+ {cat:"Cargadores",model:"Fuente 20W original",v:[["","",50]]},
+ {cat:"Cargadores",model:"Cable USB-C 60W (1 m)",v:[["","",40]]},
+ {cat:"Cargadores",model:"Cable Lightning a USB-C (1 m)",v:[["","",40]]},
+ {cat:"Cargadores",model:"Cable Thunderbolt 3 USB-C (0,80 m)",v:[["","",40]]},
+ {cat:"Cargadores",model:"MagSafe Charger",v:[["","",null]]},
+ {cat:"Accesorios",model:"Apple Pencil USB-C",v:[["","",140]]},
+ {cat:"Accesorios",model:"Apple Pencil Pro",v:[["","",165]]},
+ {cat:"Accesorios",model:"AirTag pack x4",v:[["","",150]]},
+ {cat:"Accesorios",model:"AirTag unidad",v:[["","",null]]},
+ {cat:"Accesorios",model:"Magic Mouse",v:[["","White",155]]},
+ {cat:"Accesorios",model:"Apple TV HD 32GB",v:[["","",150]]},
+ {cat:"Accesorios",model:"Joystick DualSense PS5",v:[["","",90]]},
+ {cat:"Accesorios",model:"JBL Charge 5",v:[["","Rojo",175]]},
+ {cat:"Samsung",model:"Galaxy Buds FE",v:[["","",null,{ars:186000}]]}
+];
+
+/* ===== Estado ===== */
+const items = [];
+DATA.forEach((m,mi)=>m.v.forEach(([cap,color,usd,x],k)=>{
+  x = x||{};
+  items.push({id:m.model+"|"+cap+"|"+color+"|"+k,mi,cat:m.cat,model:m.model,cap,color,usd,ars:x.ars||null,g:x.g||"",b:x.b||0,t:x.t||"",out:!!x.out});
+}));
+const byId = Object.fromEntries(items.map(i=>[i.id,i]));
+const CATS = ["Todos",...new Set(DATA.map(m=>m.cat))];
+const state = {cart:{},cat:"Todos",q:"",name:"",dolar:DOLAR_BASE,showp:true};
+const EDIT_MODE = () => location.hash === "#editar";
+
+const $ = id => document.getElementById(id);
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const num = n => Math.round(n).toLocaleString("es-AR");
+const usd = n => "USD "+num(n);
+const ars = n => "$"+num(n);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hasPrice = i => i.usd!=null || i.ars!=null;
+const priceText = i => i.usd!=null ? usd(i.usd) : ars(i.ars);
+const baseOf = i => i.usd!=null ? i.usd*state.dolar : i.ars;       // pesos antes de recargos
+const extra = i => [i.g, i.b?"Batería "+i.b+"%":"", i.t].filter(Boolean).join(" · ");
+const nameOf = i => [i.model,i.cap,i.color].filter(Boolean).join(" ");
+
+/* Mismas cuentas que la planilla */
+function split(base){
+  const t3 = base*(1+REC.c3), t6 = base*(1+REC.c6);
+  return {pesos:base, transf:base*(1+REC.transf), t3, c3:t3/3, t6, c6:t6/6};
+}
+function pesoGrid(base){
+  const s = split(base);
+  return `<div class="peso">
+    <div><small>En pesos</small><b>${ars(s.pesos)}</b></div>
+    <div><small>Débito / transf.</small><b>${ars(s.transf)}</b></div>
+    <div><small>3 cuotas de</small><b>${ars(s.c3)}</b><em>total ${ars(s.t3)}</em></div>
+    <div><small>6 cuotas de</small><b>${ars(s.c6)}</b><em>total ${ars(s.t6)}</em></div>
+  </div>`;
+}
+const askUrl = i => "https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent("Hola! Quiero consultar el precio de: "+nameOf(i));
+
+/* ===== Lista ===== */
+function renderChips(){
+  $("chips").innerHTML = CATS.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===state.cat}">${esc(c)}</button>`).join("");
+}
+function renderList(){
+  const terms = norm(state.q).split(/\s+/).filter(Boolean);
+  let html = "", shown = 0, lastCat = "";
+  DATA.forEach((m,mi)=>{
+    if(state.cat!=="Todos" && m.cat!==state.cat) return;
+    const rows = items.filter(i=>i.mi===mi && terms.every(t=>norm(i.model+" "+i.cap+" "+i.color+" "+i.cat+" "+extra(i)).includes(t)));
+    if(!rows.length) return;
+    if(m.cat!==lastCat){
+      html += `<div class="cat">${esc(m.cat)}</div>`+(NOTE[m.cat]?`<p class="catnote">${esc(NOTE[m.cat])}</p>`:"");
+      lastCat = m.cat;
+    }
+    const usds = rows.filter(r=>r.usd!=null && !r.out).map(r=>r.usd);
+    const from = usds.length ? `desde ${usd(Math.min(...usds))}` : "";
+    html += `<section class="model"><h2>${esc(m.model)}<small>${from}</small></h2>`;
+    rows.forEach(r=>{
+      const n = state.cart[r.id]||0;
+      let right;
+      if(!hasPrice(r)) right = `<a class="ask" href="${askUrl(r)}" target="_blank" rel="noopener">Consultar</a>`;
+      else if(r.out) right = `<span class="gap"></span>`;
+      else if(n) right = `<span class="step"><button data-dec="${esc(r.id)}" aria-label="Quitar uno">−</button><output>${n}</output><button data-inc="${esc(r.id)}" aria-label="Sumar uno">+</button></span>`;
+      else right = `<button class="add" data-id="${esc(r.id)}" aria-label="Sumar ${esc(nameOf(r))}">+</button>`;
+      html += `<div class="item"><div class="row"><span class="cap">${esc(r.cap||"—")}</span>
+        <span class="color">${r.color?`<i class="dot" style="background:${COLORS[r.color]||"#999"}"></i><span>${esc(r.color)}</span>`:""}${r.t?`<span class="tag t">${esc(r.t)}</span>`:""}${r.g?`<span class="tag g">${esc(r.g)}</span>`:""}${r.b?`<span class="tag b">Batería ${r.b}%</span>`:""}${r.out?`<span class="tag t">Sin stock</span>`:""}</span>
+        ${hasPrice(r)?`<span class="price ${r.out?"off":""}">${priceText(r)}</span>`:""}
+        ${right}</div>${state.showp && hasPrice(r) && !r.out ? pesoGrid(baseOf(r)) : ""}</div>`;
+      shown++;
+    });
+    html += `</section>`;
+  });
+  $("list").innerHTML = html;
+  $("empty").hidden = shown>0;
+}
+
+/* ===== Pedido ===== */
+const lines = () => Object.entries(state.cart).filter(([id,q])=>q>0&&byId[id]).map(([id,q])=>({...byId[id],q}));
+function totals(ls){
+  let u=0,a=0;
+  ls.forEach(l=>{ if(l.usd!=null) u+=l.usd*l.q; else a+=l.ars*l.q; });
+  return {u,a,base:u*state.dolar+a};
+}
+const totalText = t => [t.u?usd(t.u):"", t.a?ars(t.a):""].filter(Boolean).join(" + ") || usd(0);
+
+function message(){
+  const ls = lines(), t = totals(ls);
+  let m = "Hola! Quiero hacer este pedido:\n\n";
+  ls.forEach(l=>{ m += `${l.q} x ${nameOf(l)}${extra(l)?" ("+extra(l)+")":""} - ${priceText(l)} c/u\n`; });
+  m += `\nTotal: ${totalText(t)}`;
+  if(t.u) m += `\nEn pesos (dólar blue ${ars(state.dolar)}): ${ars(t.base)}`;
+  if(state.name.trim()) m += `\nNombre: ${state.name.trim()}`;
+  return m;
+}
+function renderBar(){
+  const ls = lines(), n = ls.reduce((s,l)=>s+l.q,0), s = $("send");
+  $("open").disabled = n===0;
+  $("barN").textContent = n ? `${n} ${n===1?"equipo":"equipos"}` : "Pedido vacío";
+  $("barT").textContent = totalText(totals(ls));
+  if(n){ s.href = "https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message()); s.removeAttribute("aria-disabled"); }
+  else { s.removeAttribute("href"); s.setAttribute("aria-disabled","true"); }
+}
+function renderSheet(){
+  const ls = lines(), t = totals(ls);
+  $("items").innerHTML = ls.map(l=>`<div class="it"><div class="t"><b>${esc(l.model)}</b><span>${esc([l.cap,l.color,extra(l),priceText(l)].filter(Boolean).join(" · "))}</span></div>
+    <div class="qty"><button data-dec="${esc(l.id)}" aria-label="Quitar uno">−</button><output>${l.q}</output><button data-inc="${esc(l.id)}" aria-label="Sumar uno">+</button></div>
+    <div class="sub2">${l.usd!=null?usd(l.usd*l.q):ars(l.ars*l.q)}</div></div>`).join("");
+  $("total").textContent = totalText(t);
+  $("sheetpeso").innerHTML = ls.length ? pesoGrid(t.base) : "";
+  $("wa").href = "https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message());
+  if(!ls.length) closeSheet();
+}
+function refresh(){ renderList(); renderBar(); if(!$("sheet").hidden) renderSheet(); save(); }
+function openSheet(){ renderSheet(); $("shade").hidden = false; $("sheet").hidden = false; $("close").focus(); }
+function closeSheet(){ $("shade").hidden = true; $("sheet").hidden = true; }
+function change(id,d){ const q = Math.max(0,(state.cart[id]||0)+d); if(q) state.cart[id]=q; else delete state.cart[id]; refresh(); }
+function showRate(){ $("rate").textContent = ars(state.dolar); }
+
+/* ===== Eventos ===== */
+$("chips").addEventListener("click",e=>{ const b=e.target.closest("[data-cat]"); if(!b) return; state.cat=b.dataset.cat; renderChips(); refresh(); });
+$("q").addEventListener("input",e=>{ state.q=e.target.value; renderList(); });
+$("list").addEventListener("click",e=>{
+  const b=e.target.closest("[data-id]"), i=e.target.closest("[data-inc]"), d=e.target.closest("[data-dec]");
+  if(b) change(b.dataset.id,1); if(i) change(i.dataset.inc,1); if(d) change(d.dataset.dec,-1);
+});
+$("items").addEventListener("click",e=>{ const i=e.target.closest("[data-inc]"), d=e.target.closest("[data-dec]"); if(i) change(i.dataset.inc,1); if(d) change(d.dataset.dec,-1); });
+$("open").addEventListener("click",openSheet);
+$("close").addEventListener("click",closeSheet);
+$("shade").addEventListener("click",closeSheet);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
+$("name").addEventListener("input",e=>{ state.name=e.target.value; renderSheet(); renderBar(); save(); });
+$("showp").addEventListener("change",e=>{ state.showp=e.target.checked; refresh(); });
+$("dolar").addEventListener("input",e=>{
+  const v = parseFloat(e.target.value);
+  if(!(v>0)) return;
+  state.dolar = v; showRate();
+  try{ localStorage.setItem("ith_dolar",String(v)); }catch(_){}
+  refresh();
+});
+window.addEventListener("hashchange",()=>{ $("edit").hidden = !EDIT_MODE(); if(EDIT_MODE()) loadRef(); });
+
+/* Dólar blue de venta: solo como dato de referencia, no entra en las cuentas */
+let ref = {venta:1690, fecha:"2026-12-19T21:05:00.000Z", vivo:false};
+const fechaAR = iso => new Date(iso).toLocaleString("es-AR",{timeZone:"America/Argentina/Buenos_Aires",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+function showRef(){
+  $("refTxt").innerHTML = `Dólar blue de venta: <b>${ars(ref.venta)}</b> · ${ref.vivo?"actualizado":"dato del"} ${esc(fechaAR(ref.fecha))}`;
+}
+async function loadRef(){
+  try{
+    const c = new AbortController(), t = setTimeout(()=>c.abort(),6000);
+    const r = await fetch("https://dolarapi.com/v1/dolares/blue",{signal:c.signal});
+    clearTimeout(t);
+    const j = await r.json();
+    if(j && j.venta>0) ref = {venta:j.venta, fecha:j.fechaActualizacion, vivo:true};
+  }catch(_){}
+  showRef();
+}
+$("refUse").addEventListener("click",()=>{ $("dolar").value = ref.venta; $("dolar").dispatchEvent(new Event("input",{bubbles:true})); });
+$("copy").addEventListener("click",async()=>{
+  const b=$("copy");
+  try{ await navigator.clipboard.writeText(message()); b.textContent="Pedido copiado"; }
+  catch(_){ b.textContent="No se pudo copiar"; }
+  setTimeout(()=>b.textContent="Copiar pedido",1800);
+});
+
+/* ===== Guardar estado ===== */
+function save(){ try{ window.claude?.hot?.snapshot(()=>({cart:state.cart,cat:state.cat,q:state.q,name:state.name,dolar:state.dolar,showp:state.showp})); }catch(_){} }
+function start(d){
+  d = d||{};
+  let saved = null;
+  try{ saved = parseFloat(localStorage.getItem("ith_dolar")); }catch(_){}
+  if(saved>0) state.dolar = saved;
+  if(d.dolar>0) state.dolar = d.dolar;
+  if(d.cart) Object.entries(d.cart).forEach(([id,q])=>{ if(byId[id]&&q>0) state.cart[id]=q; });
+  if(CATS.includes(d.cat)) state.cat=d.cat;
+  if(typeof d.q==="string"){ state.q=d.q; $("q").value=d.q; }
+  if(typeof d.name==="string"){ state.name=d.name; $("name").value=d.name; }
+  if(typeof d.showp==="boolean") state.showp=d.showp;
+  $("showp").checked = state.showp;
+  $("dolar").value = state.dolar;
+  $("edit").hidden = !EDIT_MODE();
+  $("updated").textContent = ACTUALIZADA;
+  showRate(); showRef(); if(EDIT_MODE()) loadRef(); renderChips(); refresh();
+}
+if(window.claude?.hot?.ready) window.claude.hot.ready(start); else start({});
+</script>
+</body>
+</html>
