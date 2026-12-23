@@ -483,7 +483,7 @@ function waText(title, cats, terms){
     if(m.cat!==lastCat){ out += (cats&&cats.length===1 ? "\n" : `\n━━━━━━━━━━\n*${m.cat.toUpperCase()}*`)+(NOTE[m.cat]?`\n_${NOTE[m.cat]}_`:"")+"\n"; lastCat = m.cat; }
     out += `\n*${m.model}*\n`+waGroup(rows).map(waLine).join("\n")+"\n";
   });
-  const site = /^https?:/.test(location.protocol) ? location.origin+location.pathname.replace(/index\.html$/,"") : "";
+  const site = "https://ithinksargentina-ai.github.io/lista-de-equipos/";
   if(site) out += `\n━━━━━━━━━━\n💳 ¿Querés ver cómo quedaría pagando con débito/transferencia o en cuotas? Entrá al simulador:\n${site}\n`;
   out += `\n━━━━━━━━━━\nStock y precios pueden cambiar sin previo aviso. Consultá disponibilidad por acá 😊`;
   return out;
