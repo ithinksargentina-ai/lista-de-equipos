@@ -457,10 +457,21 @@ $("copy").addEventListener("click",async()=>{
 });
 
 /* ===== Copiar lista en formato WhatsApp ===== */
-function waLine(i){
-  if(!hasPrice(i)) return `▫️ ${[i.cap,i.color,extra(i)].filter(Boolean).join(" · ")} — consultar`;
+function waGroup(rows){
+  const g=[], map={};
+  rows.forEach(i=>{
+    const k = hasPrice(i) ? [i.cap,extra(i),i.usd,baseOf(i)].join("|") : "np|"+[i.cap,i.color,extra(i)].join("|");
+    if(map[k]) map[k].items.push(i); else { map[k]={items:[i]}; g.push(map[k]); }
+  });
+  return g;
+}
+function waLine(g){
+  const i=g.items[0];
+  const colors=g.items.map(x=>x.color).filter(Boolean);
+  const head=[i.cap, colors.join(" / "), extra(i)].filter(Boolean).join(" · ");
+  if(!hasPrice(i)) return `▫️ ${head} — consultar`;
   const x = split(baseOf(i));
-  return `▫️ ${[i.cap,i.color,extra(i)].filter(Boolean).join(" · ")}\n    💵 ${i.usd!=null?usd(i.usd)+" · ":""}${ars(x.pesos)} · Déb./transf. ${ars(x.transf)}\n    💳 3 cuotas de ${ars(x.c3)} · 6 cuotas de ${ars(x.c6)}`;
+  return `▫️ ${head}\n    💵 ${i.usd!=null?usd(i.usd)+" · ":""}${ars(x.pesos)}`;
 }
 function waText(title, cats, terms){
   let out = `*iTHINKS · ${title}*\n_${ACTUALIZADA}_\n`;
@@ -470,8 +481,10 @@ function waText(title, cats, terms){
     const rows = items.filter(i=>i.mi===mi && !i.out && (!terms || terms.every(t=>norm(i.model+" "+i.cap+" "+i.color+" "+i.cat+" "+extra(i)).includes(t))));
     if(!rows.length) return;
     if(m.cat!==lastCat){ out += (cats&&cats.length===1 ? "\n" : `\n━━━━━━━━━━\n*${m.cat.toUpperCase()}*`)+(NOTE[m.cat]?`\n_${NOTE[m.cat]}_`:"")+"\n"; lastCat = m.cat; }
-    out += `\n*${m.model}*\n`+rows.map(waLine).join("\n")+"\n";
+    out += `\n*${m.model}*\n`+waGroup(rows).map(waLine).join("\n")+"\n";
   });
+  const site = /^https?:/.test(location.protocol) ? location.origin+location.pathname.replace(/index\.html$/,"") : "";
+  if(site) out += `\n━━━━━━━━━━\n💳 ¿Querés ver cómo quedaría pagando con débito/transferencia o en cuotas? Entrá al simulador:\n${site}\n`;
   out += `\n━━━━━━━━━━\nStock y precios pueden cambiar sin previo aviso. Consultá disponibilidad por acá 😊`;
   return out;
 }
