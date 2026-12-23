@@ -151,6 +151,8 @@ header.top .wrap{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;pad
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:6px 14px calc(6px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 body.hasbar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .bar[hidden]{display:none}
+.upd{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:30;max-width:92%;padding:10px 16px;border:0;border-radius:999px;background:#e8590c;color:#fff;font-weight:700;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
+.upd[hidden]{display:none!important}
 .bar-in{max-width:728px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sum{display:grid;text-align:left;border:0;background:none;padding:0;cursor:pointer}
 .sum small{font-size:12.5px;color:var(--muted)}
@@ -185,6 +187,7 @@ body.hasbar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .wa{display:flex;align-items:center;justify-content:center;height:42px;border-radius:12px;background:#1fa855;color:#fff;font-weight:700;font-size:17px;text-decoration:none}
 .ghost{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
 </style>
+<button type="button" id="upd" class="upd" hidden>Cambiaron los precios. Tocá acá para actualizar</button>
 <div class="bar" id="bar" hidden><div class="bar-in">
   <button class="sum" id="open" disabled aria-label="Ver tu pedido"><small id="barN">Pedido vacío</small><b id="barT"></b></button>
   <a class="send" id="send" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido</a>
@@ -206,19 +209,21 @@ body.hasbar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 <script>
 /* ===== Configuración (igual que la fila 1 de la planilla) ===== */
 const WHATSAPP_NUMBER = "5493487662881"; // 54 + 9 (celular) + 3487 + 662881
-const DOLAR_BASE = 1710;                 // dólar blue con el que calcula la planilla
-const REC = {transf:0.10, c3:0.30, c6:0.50}; // débito/transferencia, 3 cuotas, 6 cuotas
-const ACTUALIZADA = "Actualizada 19/12 a las 22:19";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNqufV-e27ltt0oibC6Xu_CCwwkc2wcEv1VZyGH6FHkiKMcqRwhudAdV6qaB2J32VzD7JbUfYfaNMh/pub?gid=957964924&single=true&output=csv";                // link CSV de la planilla publicada (vacío = usa los datos de este archivo)
+let DOLAR_BASE = 1710;                 // dólar blue con el que calcula la planilla
+let REC = {transf:0.10, c3:0.30, c6:0.50}; // débito/transferencia, 3 cuotas, 6 cuotas
+let ACTUALIZADA = "Actualizada 23/12 a las 06:45";
 
 /* ===== Productos: [capacidad, color, USD, extras]. extras: g grado, b batería %, t etiqueta, out sin stock, ars precio solo en pesos ===== */
 const COLORS = {"Black":"#1c1c1e","Silver":"#d6d6d8","Burgundy":"#6b2737","Glacier":"#cfe0ea","Cosmic Orange":"#e07a2f","Deep Blue":"#26406b",
   "Desert":"#c9a98a","Natural":"#b9b2a6","Lavender":"#b9a6d6","Sage":"#9fb59a","Pink":"#f0c4cf","Teal":"#4f8f8c","Star White":"#f2f0ea",
-  "Space Black":"#2b2b2d","Purple":"#b9a6d6","Indigo":"#3b4a8c","Blue":"#8fb2d6","White":"#f2f2f0","Rojo":"#d13a3a"};
+  "Space Black":"#2b2b2d","Purple":"#b9a6d6","Indigo":"#3b4a8c","Blue":"#8fb2d6","White":"#f2f2f0","Rojo":"#d13a3a","Citrus":"#d9e04a","Blush":"#f0c4cf","Starlight":"#efe8dc","Midnight":"#1f2430","Sky Blue":"#a9cdea","Yellow":"#f2d64b","Space Gray":"#6e6e73","Mist Blue":"#b5c7d9","Deep Purple":"#4b3b63","Sierra Blue":"#9bb5d1","Graphite":"#54524f","Dark Bronze":"#5b4a3b","Light Gold":"#e6d3a8"};
 const NOTE = {
   "iPhone":"Sellados · 1 año de garantía oficial directo con Apple, sin excepción.",
+  "Consolas":"Garantía oficial Sony 12 meses.",
   "Usados":"A+ Excelente estado · A Muy buen estado · AB Buen estado, algunos detalles estéticos · B Varios detalles estéticos."
 };
-const DATA = [
+let DATA = [
  {cat:"iPhone",model:"iPhone 18 Pro Max",v:[["256GB","Black",1475],["256GB","Burgundy",1475],["256GB","Glacier",1475],["256GB","Silver",1475]]},
  {cat:"iPhone",model:"iPhone 18 Pro",v:[["256GB","Burgundy",1365],["256GB","Glacier",1380],["256GB","Black",1390],["256GB","Silver",1390],["512GB","Burgundy",1610],["512GB","Glacier",1630]]},
  {cat:"iPhone",model:"iPhone 17 Pro Max",v:[["256GB","Cosmic Orange",1320],["256GB","Silver",1380],["512GB","Deep Blue",1540],["1TB","Silver",1700,{t:"eSIM"}]]},
@@ -228,25 +233,47 @@ const DATA = [
  {cat:"iPhone",model:"iPhone 16 Pro Max",v:[["256GB","Desert",1110],["256GB","Natural",1110]]},
  {cat:"iPhone",model:"iPhone 16",v:[["128GB","Black",840],["128GB","Pink",840],["128GB","Teal",840]]},
  {cat:"iPhone",model:"iPhone 15",v:[["128GB","Black",745]]},
- {cat:"Usados",model:"iPhone 14",v:[["128GB","Purple",350,{g:"Grado A+"}]]},
- {cat:"Usados",model:"iPhone 14 Pro",v:[["128GB","Space Black",430,{g:"Grado A+",b:100}]]},
- {cat:"Usados",model:"iPhone 16 Pro",v:[["128GB","Desert",680,{g:"Grado A+",b:91}]]},
- {cat:"Mac",model:"MacBook Neo",v:[["256GB","Indigo",860,{out:1}]]},
- {cat:"Mac",model:"MacBook Pro 14 M5",v:[["1TB","Space Black",2200,{out:1}]]},
- {cat:"iPad",model:"iPad A16",v:[["128GB","Blue",null]]},
- {cat:"AirPods",model:"AirPods Pro 3",v:[["","",260]]},
+ {cat:"Usados",model:"iPhone 17 Pro Max",v:[["512GB","Silver",1220,{g:"Grado A+",b:93}],["512GB","Cosmic Orange",1215,{g:"Grado A+",b:95}],["512GB","Silver",1215,{g:"Grado A+",b:92}],["512GB","Deep Blue",1215,{g:"Grado A+",b:91}]]},
+ {cat:"Usados",model:"iPhone 17 Pro",v:[["256GB","Cosmic Orange / Deep Blue",1005,{g:"Grado A+",b:93}],["256GB","Cosmic Orange / Deep Blue",1005,{g:"Grado A+",b:92}],["256GB","Cosmic Orange / Deep Blue",1005,{g:"Grado A+",b:91}],["256GB","Deep Blue",1005,{g:"Grado A+",b:90}]]},
+ {cat:"Usados",model:"iPhone 17",v:[["256GB","Lavender",815,{g:"Grado A+",b:90}],["256GB","Black / Mist Blue",815,{g:"Grado A+",b:89}]]},
+ {cat:"Usados",model:"iPhone 16 Pro Max",v:[["256GB","Desert",810,{g:"Grado A+",b:88}]]},
+ {cat:"Usados",model:"iPhone 16 Pro",v:[["128GB","Black",695,{g:"Grado A+",b:90}],["128GB","Black / Desert",695,{g:"Grado A+",b:89}],["128GB","Desert / Natural / White",695,{g:"Grado A+",b:88}],["128GB","Black",695,{g:"Grado A+",b:87}],["128GB","Black",695,{g:"Grado A+",b:83}]]},
+ {cat:"Usados",model:"iPhone 15 Pro Max",v:[["256GB","Black / Blue / Natural",700,{g:"Grado A+",b:100}],["256GB","Black / Natural",670,{g:"Grado A+",b:83}]]},
+ {cat:"Usados",model:"iPhone 15 Pro",v:[["256GB","Natural",590,{g:"Grado A+",b:100}],["128GB","Black / Blue / Natural",565,{g:"Grado A+",b:100}]]},
+ {cat:"Usados",model:"iPhone 14 Pro Max",v:[["256GB","Silver",590,{g:"Grado A+",b:100}],["256GB","Space Black",535,{g:"Grado A+",b:86}],["256GB","Deep Purple / Space Black",530,{g:"Grado A+",b:83}]]},
+ {cat:"Usados",model:"iPhone 14 Pro",v:[["128GB","Deep Purple",520,{g:"Grado A+",b:100}],["128GB","Deep Purple / Space Black",450,{g:"Grado A+",b:84}],["128GB","Deep Purple / Space Black",450,{g:"Grado A+",b:83}],["128GB","Space Black",465,{g:"Grado A",b:100}]]},
+ {cat:"Usados",model:"iPhone 14",v:[["128GB","Yellow",350,{g:"Grado A+",b:84}],["128GB","Midnight",345,{g:"Grado A",b:100}]]},
+ {cat:"Usados",model:"iPhone 13 Pro Max",v:[["128GB","Sierra Blue",500,{g:"Grado A+",b:100}],["128GB","Graphite",490,{g:"Grado A",b:100}]]},
+ {cat:"Mac",model:"MacBook Neo 13”",v:[["8GB/256GB","Citrus / Indigo / Silver",835,{t:"6CPU/5GPU"}],["8GB/256GB","Blush / Silver",835,{t:"6CPU/5GPU · Teclado ESP"}],["8GB/512GB","Indigo",930,{t:"6CPU/5GPU"}],["8GB/512GB","Blush",940,{t:"6CPU/5GPU"}],["8GB/512GB","Blush / Indigo / Silver",960,{t:"6CPU/5GPU · Teclado ESP"}]]},
+ {cat:"Mac",model:"MacBook Air M5 13”",v:[["16GB/512GB","Starlight",1270,{t:"10CPU/8GPU"}],["16GB/1TB","Midnight / Sky Blue",1610,{t:"10CPU/10GPU"}],["24GB/1TB","Midnight",1850,{t:"10CPU/10GPU"}]]},
+ {cat:"Mac",model:"MacBook Air M5 15”",v:[["16GB/512GB","Midnight",1540,{t:"10CPU/10GPU · Teclado ESP"}],["16GB/1TB","Midnight",1830]]},
+ {cat:"Mac",model:"MacBook Pro M5 14”",v:[["16GB/1TB","Space Black",1960,{t:"10CPU/10GPU"}]]},
+ {cat:"Mac",model:"MacBook Pro M5 Pro 14”",v:[["24GB/1TB","Silver",3090,{t:"15CPU/16GPU"}]]},
+ {cat:"iPad",model:"iPad A16",v:[["256GB","Yellow",635],["256GB","Silver",650]]},
+ {cat:"iPad",model:"iPad Air M4 11”",v:[["128GB","Blue",780],["256GB","Space Gray",935]]},
+ {cat:"iPad",model:"iPad Air M4 13”",v:[["128GB","Space Gray",1010]]},
+ {cat:"iPad",model:"iPad 5ta Gen",v:[["32GB","Silver",140,{t:"+ Cell"}]]},
+ {cat:"AirPods",model:"AirPods 4",v:[["","",180]]},
+ {cat:"AirPods",model:"AirPods 5",v:[["","",205]]},
+ {cat:"AirPods",model:"AirPods Pro 3",v:[["","",270]]},
+ {cat:"AirPods",model:"AirPods Max 2",v:[["","Purple",560],["","Blue",570]]},
  {cat:"AirPods",model:"AirPods 5 ANC",v:[["","",230]]},
  {cat:"AirPods",model:"AirPods 4 ANC",v:[["","",null]]},
+ {cat:"Apple Watch",model:"Apple Watch SE 3",v:[["40mm","Midnight",315],["44mm","Midnight / Starlight",335]]},
+ {cat:"Apple Watch",model:"Apple Watch Series 12",v:[["42mm","Black / Dark Bronze / Light Gold",440],["46mm","Dark Bronze / Light Gold",500]]},
+ {cat:"Apple Watch",model:"Apple Watch Ultra 4",v:[["49mm","Black",860]]},
+ {cat:"Consolas",model:"Sony PS5 Física",v:[["1TB","",1020]]},
+ {cat:"Consolas",model:"Sony PS5 Digital",v:[["825GB","",990]]},
  {cat:"Cargadores",model:"Fuente 20W original",v:[["","",50]]},
  {cat:"Cargadores",model:"Cable USB-C 60W (1 m)",v:[["","",40]]},
  {cat:"Cargadores",model:"Cable Lightning a USB-C (1 m)",v:[["","",40]]},
  {cat:"Cargadores",model:"Cable Thunderbolt 3 USB-C (0,80 m)",v:[["","",40]]},
  {cat:"Cargadores",model:"MagSafe Charger",v:[["","",null]]},
  {cat:"Accesorios",model:"Apple Pencil USB-C",v:[["","",140]]},
- {cat:"Accesorios",model:"Apple Pencil Pro",v:[["","",165]]},
+ {cat:"Accesorios",model:"Apple Pencil Pro",v:[["","",175]]},
  {cat:"Accesorios",model:"AirTag pack x4",v:[["","",150]]},
- {cat:"Accesorios",model:"AirTag unidad",v:[["","",null]]},
- {cat:"Accesorios",model:"Magic Mouse",v:[["","White",155]]},
+ {cat:"Accesorios",model:"AirTag unidad",v:[["","",90]]},
+ {cat:"Accesorios",model:"Magic Mouse",v:[["","White",160]]},
  {cat:"Accesorios",model:"Apple TV HD 32GB",v:[["","",150]]},
  {cat:"Accesorios",model:"Joystick DualSense PS5",v:[["","",90]]},
  {cat:"Accesorios",model:"JBL Charge 5",v:[["","Rojo",175]]},
@@ -254,13 +281,17 @@ const DATA = [
 ];
 
 /* ===== Estado ===== */
-const items = [];
-DATA.forEach((m,mi)=>m.v.forEach(([cap,color,usd,x],k)=>{
-  x = x||{};
-  items.push({id:m.model+"|"+cap+"|"+color+"|"+k,mi,cat:m.cat,model:m.model,cap,color,usd,ars:x.ars||null,g:x.g||"",b:x.b||0,t:x.t||"",out:!!x.out});
-}));
-const byId = Object.fromEntries(items.map(i=>[i.id,i]));
-const CATS = ["Todos",...new Set(DATA.map(m=>m.cat))];
+let items = [], byId = {}, CATS = ["Todos"];
+function buildItems(){
+  items = [];
+  DATA.forEach((m,mi)=>m.v.forEach(([cap,color,usd,x],k)=>{
+    x = x||{};
+    items.push({id:m.model+"|"+cap+"|"+color+"|"+k,mi,cat:m.cat,model:m.model,cap,color,usd,ars:x.ars||null,g:x.g||"",b:x.b||0,t:x.t||"",out:!!x.out});
+  }));
+  byId = Object.fromEntries(items.map(i=>[i.id,i]));
+  CATS = ["Todos",...new Set(DATA.map(m=>m.cat))];
+}
+buildItems();
 const state = {cart:{},cat:"Todos",q:"",name:"",dolar:DOLAR_BASE,showp:true};
 const EDIT_MODE = () => location.hash === "#editar";
 
@@ -318,7 +349,7 @@ function renderList(){
       else if(n) right = `<span class="step"><button data-dec="${esc(r.id)}" aria-label="Quitar uno">−</button><output>${n}</output><button data-inc="${esc(r.id)}" aria-label="Sumar uno">+</button></span>`;
       else right = `<button class="add" data-id="${esc(r.id)}" aria-label="Sumar ${esc(nameOf(r))}">+</button>`;
       html += `<div class="item"><div class="row"><span class="cap">${esc(r.cap||"—")}</span>
-        <span class="color">${r.color?`<i class="dot" style="background:${COLORS[r.color]||"#999"}"></i><span>${esc(r.color)}</span>`:""}${r.t?`<span class="tag t">${esc(r.t)}</span>`:""}${r.g?`<span class="tag g">${esc(r.g)}</span>`:""}${r.b?`<span class="tag b">Batería ${r.b}%</span>`:""}${r.out?`<span class="tag t">Sin stock</span>`:""}</span>
+        <span class="color">${r.color?`${COLORS[r.color]?`<i class="dot" style="background:${COLORS[r.color]}"></i>`:""}<span>${esc(r.color)}</span>`:""}${r.t?`<span class="tag t">${esc(r.t)}</span>`:""}${r.g?`<span class="tag g">${esc(r.g)}</span>`:""}${r.b?`<span class="tag b">Batería ${r.b}%</span>`:""}${r.out?`<span class="tag t">Sin stock</span>`:""}</span>
         ${hasPrice(r)?`<span class="price ${r.out?"off":""}">${priceText(r)}</span>`:""}
         ${right}</div>${state.showp && hasPrice(r) && !r.out ? pesoGrid(baseOf(r)) : ""}</div>`;
       shown++;
@@ -462,6 +493,83 @@ document.querySelector(".cp").addEventListener("click",async e=>{
   setTimeout(()=>{ b.textContent = old; b.classList.remove("ok"); }, 1800);
 });
 
+/* ===== Planilla en vivo (Google Sheets publicada como CSV) ===== */
+function parseCSV(t){
+  const rows=[]; let row=[], f="", q=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===","){ row.push(f); f=""; }
+    else if(c==="\n"){ row.push(f); rows.push(row); row=[]; f=""; }
+    else if(c!=="\r") f+=c;
+  }
+  if(f!==""||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+const toNum = v => { const n = parseFloat(String(v||"").replace(/[^0-9.,-]/g,"").replace(",",".")); return isNaN(n)?null:n; };
+function fromCSV(text){
+  const rows = parseCSV(text).slice(1);
+  const groups = new Map(), cfg = {};
+  rows.forEach(r=>{
+    const lab = (r[12]||"").trim();
+    if(lab) cfg[lab] = (r[13]||"").trim();
+    const cat=(r[0]||"").trim(), model=(r[1]||"").trim();
+    if(!cat||!model) return;
+    const x={};
+    if((r[5]||"").trim()) x.g=r[5].trim();
+    const b=toNum(r[6]); if(b) x.b=b;
+    if((r[7]||"").trim()) x.t=r[7].trim();
+    if(/^(si|sí|x|1|true)$/i.test((r[8]||"").trim())) x.out=1;
+    const ars=toNum(r[9]); if(ars) x.ars=ars;
+    const usd=toNum(r[4]);
+    const key=cat+"||"+model;
+    if(!groups.has(key)) groups.set(key,{cat,model,v:[]});
+    groups.get(key).v.push([(r[2]||"").trim(),(r[3]||"").trim(),usd,x]);
+  });
+  const data=[...groups.values()];
+  if(!data.length) throw new Error("planilla vacía");
+  return {data,cfg};
+}
+function applySheet(text){
+  const {data,cfg} = fromCSV(text);
+  DATA = data;
+  const d = toNum(cfg["Dólar para los precios"]); if(d>0){ DOLAR_BASE = d; state.dolar = d; }
+  const pct = k => { const n = toNum(cfg[k]); return n==null ? null : n/100; };
+  const t=pct("Recargo débito/transferencia (%)"), c3=pct("Recargo 3 cuotas (%)"), c6=pct("Recargo 6 cuotas (%)");
+  REC = {transf:t??REC.transf, c3:c3??REC.c3, c6:c6??REC.c6};
+  if(cfg["Actualizada"]) ACTUALIZADA = cfg["Actualizada"];
+  buildItems();
+  Object.keys(state.cart).forEach(id=>{ if(!byId[id]) delete state.cart[id]; });
+  if(!CATS.includes(state.cat)) state.cat="Todos";
+  $("dolar").value = state.dolar; $("updated").textContent = ACTUALIZADA;
+  showRate(); renderChips(); refresh();
+}
+let sheetHash = "", pending = null;
+const hashOf = t => { let h=0; for(let i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))|0; return String(h); };
+async function fetchSheet(){
+  const u = SHEET_CSV_URL + (SHEET_CSV_URL.includes("?")?"&":"?") + "t=" + Date.now();
+  const res = await fetch(u,{cache:"no-store"});
+  if(!res.ok) throw new Error("http "+res.status);
+  return res.text();
+}
+async function checkSheet(first){
+  if(!SHEET_CSV_URL) return;
+  try{
+    const text = await fetchSheet(), h = hashOf(text);
+    if(first){ applySheet(text); sheetHash = h; return; }
+    if(h!==sheetHash){ pending = text; $("upd").hidden = false; }
+  }catch(_){ /* sin conexión: se queda con lo que ya se ve */ }
+}
+$("upd").addEventListener("click",()=>{
+  if(pending){ try{ applySheet(pending); sheetHash = hashOf(pending); }catch(_){} pending=null; }
+  $("upd").hidden = true;
+});
+if(SHEET_CSV_URL){
+  setInterval(()=>checkSheet(false),60000);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkSheet(false); });
+}
+
 /* ===== Guardar estado ===== */
 function save(){ try{ window.claude?.hot?.snapshot(()=>({cart:state.cart,cat:state.cat,q:state.q,name:state.name,dolar:state.dolar,showp:state.showp})); }catch(_){} }
 function start(d){
@@ -480,6 +588,7 @@ function start(d){
   $("edit").hidden = !EDIT_MODE();
   $("updated").textContent = ACTUALIZADA;
   showRate(); showRef(); if(EDIT_MODE()) loadRef(); renderChips(); refresh();
+  checkSheet(true);
 }
 if(window.claude?.hot?.ready) window.claude.hot.ready(start); else start({});
 </script>
